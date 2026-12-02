@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adriel Senna | LOGSYNC Automação & Infraestrutura de Internet</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fontes Google: Inter e Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Ícones Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Biblioteca QRCodeJS para gerar o QR Code real -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        logsync: {
+                            navy: '#0B2538',
+                            dark: '#061520',
+                            green: '#3D8B5C',
+                            emerald: '#4CAF50',
+                            light: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos de 3D Flip e Efeitos Visuais */
+        body {
+            transition: background 0.7s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* Padrão sutil de circuito no fundo */
+        .circuit-pattern {
+            background-image: radial-gradient(rgba(61, 139, 92, 0.18) 1px, transparent 1px),
+                              radial-gradient(rgba(11, 37, 56, 0.25) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+
+        /* Perspectiva 3D para o Cartão */
+        .perspective-container {
+            perspective: 1400px;
+        }
+
+        .card-tilt-wrapper {
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        }
+
+        .card-flipper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card-flipper.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Brilho dinâmico ao passar o mouse */
+        .card-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.14), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 20;
+        }
+
+        .card-tilt-wrapper:hover .card-glare {
+            opacity: 1;
+        }
+
+        /* Pulso suave no nó central da automação */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(61, 139, 92, 0.4); }
+            50% { box-shadow: 0 0 28px rgba(76, 175, 80, 0.85); }
+        }
+
+        .smart-node-glow {
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+
+        /* Ajustes para Impressão (Frente e Verso lado a lado) */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                gap: 24px !important;
+                justify-content: center !important;
+                align-items: center !important;
+                height: auto !important;
+                min-height: auto !important;
+            }
+            .perspective-container {
+                perspective: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .card-tilt-wrapper, .card-flipper {
+                transform: none !important;
+                display: flex !important;
+                flex-direction: row !important;
+                gap: 20px !important;
+                justify-content: center !important;
+                height: auto !important;
+            }
+            .card-face {
+                position: relative !important;
+                transform: none !important;
+                width: 360px !important;
+                height: 540px !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body id="app-body" class="min-h-screen bg-gradient-to-br from-[#061520] via-[#0B2538] to-[#081c2b] text-white circuit-pattern flex flex-col items-center justify-between p-4 sm:p-6 selection:bg-logsync-green selection:text-white">
+
+    <!-- Barra Superior: Simulador de Soluções (Residencial, Comercial e Infraestrutura de Rede) -->
+    <header class="w-full max-w-lg flex flex-col items-center gap-2 z-30 no-print">
+        <div class="w-full flex items-center justify-between bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-2 shadow-lg">
+            <div class="flex items-center gap-2 text-xs font-medium text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Soluções:</span>
+            </div>
+            
+            <!-- Botões de Cenário Interativo -->
+            <div class="flex items-center gap-1 bg-black/25 p-1 rounded-xl" role="group" aria-label="Simulador de Soluções">
+                <button onclick="setScenario('residential')" id="btn-residential" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 bg-logsync-green text-white shadow cursor-pointer">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    <span>Residencial</span>
+                </button>
+                <button onclick="setScenario('commercial')" id="btn-commercial" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 text-slate-300 hover:text-white cursor-pointer">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                    <span>Comercial</span>
+                </button>
+                <button onclick="setScenario('network')" id="btn-network" class="scenario-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 text-slate-300 hover:text-white cursor-pointer">
+                    <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                    <span>Wi-Fi Pro</span>
+                </button>
+            </div>
+
+            <!-- Alternador de Tema Claro / Escuro -->
+            <button onclick="toggleTheme()" id="btn-theme" title="Alternar modo claro/escuro" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-300 transition-all cursor-pointer">
+                <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <p id="scenario-status" class="text-[11px] text-slate-300/90 font-medium tracking-wide text-center transition-all">
+            🏠 Automação Residencial: Iluminação, fechaduras digitais, voz e climatização
+        </p>
+    </header>
+
+    <!-- Área Central do Cartão de Visita Interativo -->
+    <main class="w-full max-w-[400px] my-4 flex flex-col items-center justify-center print-container">
+        <div class="perspective-container w-full h-[565px] sm:h-[585px]">
+            <div id="tilt-wrapper" class="card-tilt-wrapper w-full h-full relative">
+                
+                <!-- Reflexo de luz dinâmico -->
+                <div id="card-glare" class="card-glare rounded-3xl no-print"></div>
+
+                <!-- Container que gira 180 graus -->
+                <div id="card-flipper" class="card-flipper">
+                    
+                    <!-- ==================== FRENTE DO CARTÃO ==================== -->
+                    <section id="card-front" class="card-face bg-gradient-to-b from-[#061826]/98 via-[#0A2234]/98 to-[#051420]/99 backdrop-blur-xl border border-white/15 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.75)] flex flex-col justify-between p-6">
+                        
+                        <!-- Decoração SVG sutil de circuitos no topo (estilo mockup) -->
+                        <svg class="absolute top-0 inset-x-0 w-full h-44 opacity-25 pointer-events-none text-[#3D8B5C]" viewBox="0 0 400 180" fill="none">
+                            <!-- Circuitos à esquerda -->
+                            <path d="M0 25 H55 L85 55 V95" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="85" cy="95" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M25 0 V40 L50 65 H70" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="70" cy="65" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M0 65 H30 L50 85 V125" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="50" cy="125" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <!-- Circuitos à direita -->
+                            <path d="M400 20 H340 L310 50 V85" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="310" cy="85" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M375 0 V35 L350 60 H325" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="325" cy="60" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M400 55 H365 L340 80 V120" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="340" cy="120" r="3" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+
+                        <!-- Cabeçalho com Logo Oficial Vetorial (Fiel ao anexo) -->
+                        <div class="flex flex-col items-center text-center pt-1 z-10">
+                            <div class="w-full max-w-[235px] flex flex-col items-center">
+                                <!-- Ícone Oficial da Casa com Circuitos e Nó Verde Central -->
+                                <svg id="front-logo-svg" viewBox="0 0 240 165" class="w-36 h-24 sm:w-40 sm:h-28 drop-shadow-[0_6px_16px_rgba(61,139,92,0.22)] transition-all duration-500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <radialGradient id="nodeGreenGrad" cx="50%" cy="50%" r="55%">
+                                            <stop offset="0%" stop-color="#68B978"/>
+                                            <stop offset="60%" stop-color="#3D8B5C"/>
+                                            <stop offset="100%" stop-color="#225A43"/>
+                                        </radialGradient>
+                                    </defs>
+
+                                    <!-- Estrutura Externa da Casa e Chaminé -->
+                                    <path class="logo-house-stroke transition-colors duration-500"
+                                          d="M120 14 L42 78 H62 V146 H108 V105 M120 14 L152 40 V26 H172 V56 L198 78 H178 V146 H132 V105"
+                                          stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    
+                                    <!-- Parede interna esquerda e direita formando o circuito -->
+                                    <path class="logo-house-stroke transition-colors duration-500"
+                                          d="M120 14 V66 M120 105 V146 M106 42 L76 68 V132 H96 V118 M136 44 L164 68 V88 M164 102 H148 M164 114 V132 H144 V118"
+                                          stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                                    <!-- Trilhas e Nós Superiores -->
+                                    <path class="logo-house-stroke transition-colors duration-500"
+                                          d="M107 42 V58 L115 68 M134 45 V60 L126 69"
+                                          stroke="#F8FAFC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="107" cy="40" r="5" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.5"/>
+                                    <circle cx="134" cy="43" r="5" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.5"/>
+
+                                    <!-- Trilhas Radiais Verdes do Nó Central -->
+                                    <path d="M120 86 L97 68 M120 86 L92 86 M120 86 L96 108 M120 86 L143 68 M120 86 L148 86 M120 86 L144 108 M120 86 V64 M120 86 V112"
+                                          stroke="url(#nodeGreenGrad)" stroke-width="4.5" stroke-linecap="round"/>
+
+                                    <!-- Nó Central Verde -->
+                                    <circle cx="120" cy="86" r="13.5" fill="url(#nodeGreenGrad)"/>
+                                    <circle cx="120" cy="86" r="5" fill="#FFFFFF"/>
+
+                                    <!-- Terminais Circulares Conectados -->
+                                    <circle cx="95" cy="66" r="4.8" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.2"/>
+                                    <circle cx="91" cy="86" r="4.8" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.2"/>
+                                    <circle cx="94" cy="110" r="4.8" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.2"/>
+                                    <circle cx="145" cy="66" r="4.8" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.2"/>
+                                    <circle cx="149" cy="86" r="4.8" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.2"/>
+                                    <circle cx="145" cy="110" r="4.8" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.2"/>
+                                    <circle cx="164" cy="102" r="4.5" class="logo-node-ring" fill="#081C2B" stroke="#F8FAFC" stroke-width="3.2"/>
+                                </svg>
+
+                                <!-- Tipografia Oficial LOGSYNC -->
+                                <div class="mt-0.5 leading-none">
+                                    <span id="logo-brand-title" class="font-display font-extrabold text-2xl sm:text-[26px] tracking-[0.06em] text-white transition-colors duration-500">
+                                        LOGSYNC
+                                    </span>
+                                    <p id="logo-brand-sub" class="text-xs sm:text-[13px] font-medium text-slate-200 tracking-wide mt-0.5 transition-colors duration-500">
+                                        Automação Residencial &amp; Comercial
+                                    </p>
+                                    <p id="logo-brand-slogan" class="text-[11px] font-medium text-[#52B778] mt-1 leading-tight">
+                                        Inteligência e Conforto para o Seu Lar.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Identificação do Engenheiro -->
+                        <div class="text-center space-y-1 my-1 z-10">
+                            <h1 id="engineer-name" class="font-display text-base sm:text-[18px] font-extrabold tracking-tight text-white leading-tight">
+                                Adriel Senna de Oliveira Candido
+                            </h1>
+                            
+                            <p id="engineer-role" class="text-xs font-medium text-slate-300 leading-snug">
+                                Engenheiro de Controle e Automação • <span class="text-emerald-400">Mestre em Eng. Elétrica</span>
+                            </p>
+
+                            <!-- Contato Direto (WhatsApp / Telefone e Localização) -->
+                            <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
+                                <a href="https://wa.me/5514996619077?text=Ol%C3%A1%20Adriel%2C%20vim%20pelo%20seu%20cart%C3%A3o%20de%20visita%20da%20LOGSYNC%20e%20gostaria%20de%20saber%20mais%20sobre%20Automa%C3%A7%C3%A3o%20e%20Infraestrutura%20de%20Internet!" target="_blank" rel="noopener noreferrer" class="phone-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-semibold text-white transition-all shadow-sm">
+                                    <span>(14) 99661-9077</span>
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#25D366]"></i>
+                                </a>
+                                <span class="location-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 border border-white/10 text-[11px] font-medium text-slate-300">
+                                    <i data-lucide="map-pin" class="w-3 h-3 text-emerald-400"></i>
+                                    <span>Lins - SP</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Principais Pilares de Atuação -->
+                        <div class="z-10 space-y-1.5">
+                            <div class="flex flex-wrap justify-center gap-1.5">
+                                <span class="spec-tag px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-semibold text-slate-100 flex items-center gap-1.5">
+                                    <i data-lucide="cpu" class="w-3.5 h-3.5 text-emerald-400"></i> Automação Residencial &amp; Comercial
+                                </span>
+                                <span class="spec-tag px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-semibold text-slate-100 flex items-center gap-1.5">
+                                    <i data-lucide="wifi" class="w-3.5 h-3.5 text-emerald-400"></i> Infraestrutura de Internet &amp; Wi-Fi
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-1">
+                                <span class="sub-tag px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-medium text-slate-300">Iluminação &amp; Voz</span>
+                                <span class="sub-tag px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-medium text-slate-300">Wi-Fi Mesh / UniFi</span>
+                                <span class="sub-tag px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-medium text-slate-300">Cabeamento &amp; Redes</span>
+                            </div>
+                        </div>
+
+                        <!-- Rodapé da Frente com Botão de Virar -->
+                        <div class="pt-2.5 border-t border-white/10 flex items-center justify-between z-10">
+                            <span class="text-[11px] text-slate-400 font-medium">
+                                @logsync.automacao
+                            </span>
+                            <button onclick="flipCard()" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-logsync-green hover:bg-emerald-600 text-white text-xs font-semibold shadow-md transition-all active:scale-95 cursor-pointer">
+                                <span>QR Code</span>
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- ==================== VERSO DO CARTÃO ==================== -->
+                    <section id="card-back" class="card-face card-back bg-gradient-to-b from-[#051420]/99 via-[#0A2234]/98 to-[#061826]/98 backdrop-blur-xl border border-white/15 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.75)] flex flex-col justify-between p-5 sm:p-6">
+                        
+                        <!-- Decoração SVG sutil de circuitos laterais no verso (estilo mockup) -->
+                        <svg class="absolute inset-y-0 inset-x-0 w-full h-full opacity-20 pointer-events-none text-[#3D8B5C]" viewBox="0 0 400 560" fill="none">
+                            <path d="M0 180 H45 L70 205 V250" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="70" cy="250" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M0 220 H30 L50 240 V310 L30 330 H0" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M400 180 H355 L330 205 V250" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="330" cy="250" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M400 220 H370 L350 240 V310 L370 330 H400" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+
+                        <!-- Topo do Verso com Logo Oficial Compacta -->
+                        <div class="flex items-center justify-between border-b border-white/10 pb-2.5 z-10">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-11 h-10 flex items-center justify-center">
+                                    <svg viewBox="0 0 240 165" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path class="logo-house-stroke transition-colors duration-500" d="M120 14 L42 78 H62 V146 H108 V105 M120 14 L152 40 V26 H172 V56 L198 78 H178 V146 H132 V105" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path class="logo-house-stroke transition-colors duration-500" d="M120 14 V66 M120 105 V146 M106 42 L76 68 V132 H96 M136 44 L164 68 V132 H144" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M120 86 L96 67 M120 86 L92 86 M120 86 L96 108 M120 86 L144 67 M120 86 L148 86 M120 86 L144 108" stroke="#4CAF50" stroke-width="6" stroke-linecap="round"/>
+                                        <circle cx="120" cy="86" r="15" fill="#3D8B5C"/>
+                                        <circle cx="120" cy="86" r="5.5" fill="#FFFFFF"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h2 id="back-brand-title" class="font-display font-extrabold text-sm tracking-wider text-white transition-colors duration-500">LOGSYNC</h2>
+                                    <p class="text-[10px] text-emerald-400 font-medium">Automação &amp; Infraestrutura de Internet</p>
+                                </div>
+                            </div>
+                            <button onclick="flipCard()" class="no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-all cursor-pointer">
+                                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                                <span>Frente</span>
+                            </button>
+                        </div>
+
+                        <!-- Lista Clara dos Serviços Prestados -->
+                        <div class="grid grid-cols-1 gap-1.5 my-1.5 z-10">
+                            <div class="service-box p-2 rounded-xl bg-white/5 border border-white/10 flex items-start gap-2">
+                                <div class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0 mt-0.5">
+                                    <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="service-title text-[11px] font-bold text-white leading-tight">Automação Residencial e Comercial</h3>
+                                    <p class="service-desc text-[10px] text-slate-300 leading-snug mt-0.5">Iluminação inteligente, fechaduras digitais, Alexa/Google, climatização e cenas para casas, escritórios e lojas.</p>
+                                </div>
+                            </div>
+
+                            <div class="service-box p-2 rounded-xl bg-white/5 border border-white/10 flex items-start gap-2">
+                                <div class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0 mt-0.5">
+                                    <i data-lucide="router" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="service-title text-[11px] font-bold text-white leading-tight">Melhoria de Infraestrutura de Internet &amp; Wi-Fi</h3>
+                                    <p class="service-desc text-[10px] text-slate-300 leading-snug mt-0.5">Wi-Fi de alta performance, Access Points UniFi/Mesh, cabeamento estruturado e estabilidade total de conexão.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Área Central: Alternador e QR Code (Instagram / WhatsApp) -->
+                        <div class="flex flex-col items-center justify-center my-auto py-0.5 z-10">
+                            <!-- Seletor de QR Code -->
+                            <div class="no-print flex items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/10 mb-2">
+                                <button onclick="switchQRCode('instagram')" id="qr-tab-instagram" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-logsync-green text-white shadow transition-all flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="instagram" class="w-3 h-3"></i>
+                                    <span>Instagram</span>
+                                </button>
+                                <button onclick="switchQRCode('whatsapp')" id="qr-tab-whatsapp" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="message-circle" class="w-3 h-3"></i>
+                                    <span>WhatsApp</span>
+                                </button>
+                            </div>
+
+                            <div class="relative p-2 bg-white rounded-2xl shadow-xl smart-node-glow border-2 border-logsync-green/40">
+                                <!-- Container onde o QR Code real é renderizado -->
+                                <div id="qrcode" class="flex items-center justify-center"></div>
+                            </div>
+                            
+                            <div class="mt-1.5 text-center">
+                                <p id="qr-title" class="text-[11px] font-semibold text-white flex items-center justify-center gap-1">
+                                    <i data-lucide="instagram" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>Escaneie para acessar o Instagram</span>
+                                </p>
+                                <p id="qr-subtitle" class="text-[10px] text-slate-300">@logsync.automacao • Lins - SP e Região</p>
+                            </div>
+                        </div>
+
+                        <!-- Botões de Ação Rápida dentro do Verso -->
+                        <div class="space-y-1.5 z-10">
+                            <a 
+                                href="https://wa.me/5514996619077?text=Ol%C3%A1%20Adriel%2C%20vim%20pelo%20seu%20cart%C3%A3o%20de%20visita%20da%20LOGSYNC%20e%20gostaria%20de%20saber%20mais%20sobre%20Automa%C3%A7%C3%A3o%20e%20Infraestrutura%20de%20Internet!" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-[#25D366] to-[#3D8B5C] hover:brightness-110 border border-white/20 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98]"
+                            >
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>Solicitar Orçamento no WhatsApp</span>
+                            </a>
+
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <a 
+                                    href="https://www.instagram.com/logsync.automacao?knvt=MWV1ZWw0d2k4eGI1OQ%3D%3D&utm_source=qr" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    class="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                                >
+                                    <i data-lucide="instagram" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>Instagram</span>
+                                </a>
+
+                                <div class="flex gap-1 no-print">
+                                    <a 
+                                        href="tel:+5514996619077"
+                                        title="Ligar para (14) 99661-9077"
+                                        class="flex-1 py-1.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition-all active:scale-95"
+                                    >
+                                        <i data-lucide="phone" class="w-3 h-3 text-emerald-400"></i>
+                                        <span>Ligar</span>
+                                    </a>
+                                    <button 
+                                        onclick="copyPhone()" 
+                                        title="Copiar número (14) 99661-9077"
+                                        class="py-1.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-semibold flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                                    >
+                                        <i data-lucide="copy" class="w-3 h-3 text-emerald-400"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-1.5 no-print">
+                                <button onclick="downloadVCard()" class="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer">
+                                    <i data-lucide="user-plus" class="w-3 h-3 text-emerald-400"></i>
+                                    <span>Salvar Contato</span>
+                                </button>
+                                
+                                <button onclick="shareCard()" class="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer">
+                                    <i data-lucide="share-2" class="w-3 h-3 text-emerald-400"></i>
+                                    <span>Compartilhar</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Barra Inferior de Ações Rápidas (Sempre acessível no celular e desktop) -->
+    <footer class="w-full max-w-lg flex flex-col items-center gap-3 z-30 no-print">
+        <div class="w-full grid grid-cols-4 gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 p-2 rounded-2xl shadow-lg">
+            <a href="https://wa.me/5514996619077?text=Ol%C3%A1%20Adriel%2C%20vim%20pelo%20seu%20cart%C3%A3o%20de%20visita%20da%20LOGSYNC%20e%20gostaria%20de%20saber%20mais%20sobre%20Automa%C3%A7%C3%A3o%20e%20Infraestrutura%20de%20Internet!" target="_blank" rel="noopener noreferrer" class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-semibold text-emerald-300 transition-all">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>WhatsApp</span>
+            </a>
+
+            <button onclick="flipCard()" class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-all cursor-pointer">
+                <i data-lucide="repeat" class="w-4 h-4 text-emerald-400"></i>
+                <span>Virar</span>
+            </button>
+            
+            <button onclick="downloadVCard()" class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-all cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                <span>vCard</span>
+            </button>
+
+            <button onclick="window.print()" class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-white transition-all cursor-pointer">
+                <i data-lucide="printer" class="w-4 h-4 text-emerald-400"></i>
+                <span>Imprimir</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Notificação Toast Customizada (Substitui alert()) -->
+    <div id="toast-notification" class="fixed bottom-20 left-1/2 -translate-x-1/2 translate-y-10 opacity-0 pointer-events-none transition-all duration-300 z-50 bg-[#0B2538] border border-emerald-400/50 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-medium">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-message">Ação realizada com sucesso!</span>
+    </div>
+
+    <script>
+        // Dados oficiais do Engenheiro e da Empresa
+        const CONTACT_DATA = {
+            fullName: "Adriel Senna de Oliveira Candido",
+            firstName: "Adriel",
+            lastName: "Senna de Oliveira Candido",
+            organization: "LOGSYNC Automação Residencial & Comercial",
+            title: "Engenheiro de Controle e Automação • Mestre em Eng. Elétrica",
+            servicesSummary: "Automação Residencial e Comercial | Melhoria de Infraestrutura de Internet & Wi-Fi",
+            phoneDisplay: "(14) 99661-9077",
+            phoneRaw: "+5514996619077",
+            city: "Lins",
+            state: "SP",
+            slogan: "Inteligência e Conforto para o Seu Lar.",
+            instagramHandle: "@logsync.automacao",
+            instagramUrl: "https://www.instagram.com/logsync.automacao?knvt=MWV1ZWw0d2k4eGI1OQ%3D%3D&utm_source=qr",
+            whatsappUrl: "https://wa.me/5514996619077",
+            whatsappGreetingUrl: "https://wa.me/5514996619077?text=Ol%C3%A1%20Adriel%2C%20vim%20pelo%20seu%20cart%C3%A3o%20de%20visita%20da%20LOGSYNC%20e%20gostaria%20de%20saber%20mais%20sobre%20Automa%C3%A7%C3%A3o%20e%20Infraestrutura%20de%20Internet!"
+        };
+
+        let isFlipped = false;
+        let currentQRMode = "instagram";
+        let currentScenario = "residential";
+        let isLightMode = false;
+
+        // Inicialização ao carregar a página
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Inicializa ícones Lucide
+            lucide.createIcons();
+
+            // 2. Gera o QR Code funcional apontando para o Instagram (padrão inicial)
+            renderQRCode(CONTACT_DATA.instagramUrl);
+
+            // 3. Configura o efeito 3D Tilt ao mover o mouse
+            setup3DTilt();
+        });
+
+        // Alterna entre QR Code do Instagram e QR Code do WhatsApp
+        function switchQRCode(mode) {
+            if (currentQRMode === mode) return;
+            currentQRMode = mode;
+
+            const tabInsta = document.getElementById("qr-tab-instagram");
+            const tabWhats = document.getElementById("qr-tab-whatsapp");
+            const qrTitle = document.getElementById("qr-title");
+            const qrSubtitle = document.getElementById("qr-subtitle");
+
+            if (mode === "instagram") {
+                tabInsta.className = "px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-logsync-green text-white shadow transition-all flex items-center gap-1 cursor-pointer";
+                tabWhats.className = "px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1 cursor-pointer";
+                qrTitle.innerHTML = `<i data-lucide="instagram" class="w-3.5 h-3.5 text-emerald-400"></i><span>Escaneie para acessar o Instagram</span>`;
+                qrSubtitle.textContent = `${CONTACT_DATA.instagramHandle} • Lins - SP e Região`;
+                renderQRCode(CONTACT_DATA.instagramUrl);
+            } else {
+                tabWhats.className = "px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-[#25D366] text-[#061520] shadow transition-all flex items-center gap-1 cursor-pointer";
+                tabInsta.className = "px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1 cursor-pointer";
+                qrTitle.innerHTML = `<i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-400"></i><span>Escaneie para chamar no WhatsApp</span>`;
+                qrSubtitle.textContent = `${CONTACT_DATA.phoneDisplay} • Lins - SP e Região`;
+                renderQRCode(CONTACT_DATA.whatsappUrl);
+            }
+            applyThemeStyles();
+            lucide.createIcons();
+        }
+
+        // Função para gerar QR Code nítido e com alta correção de erro
+        function renderQRCode(targetUrl) {
+            const qrContainer = document.getElementById("qrcode");
+            qrContainer.innerHTML = "";
+            try {
+                new QRCode(qrContainer, {
+                    text: targetUrl,
+                    width: 112,
+                    height: 112,
+                    colorDark: "#0B2538",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (error) {
+                console.error("Erro ao gerar QR Code:", error);
+                qrContainer.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=112x112&color=0B2538&data=${encodeURIComponent(targetUrl)}" alt="QR Code LOGSYNC" class="w-28 h-28 rounded-lg" />`;
+            }
+        }
+
+        // Copia o número de telefone para a área de transferência
+        function copyPhone() {
+            copyFallback(CONTACT_DATA.phoneDisplay, `Número ${CONTACT_DATA.phoneDisplay} copiado!`);
+        }
+
+        // Função para girar o cartão (Frente <-> Verso)
+        function flipCard() {
+            isFlipped = !isFlipped;
+            const flipper = document.getElementById("card-flipper");
+            if (isFlipped) {
+                flipper.classList.add("is-flipped");
+            } else {
+                flipper.classList.remove("is-flipped");
+            }
+        }
+
+        // Efeito 3D interativo (Tilt) no desktop
+        function setup3DTilt() {
+            const wrapper = document.getElementById("tilt-wrapper");
+            const glare = document.getElementById("card-glare");
+
+            wrapper.addEventListener("mousemove", (e) => {
+                // Desativa inclinação em telas muito pequenas para não atrapalhar o toque
+                if (window.innerWidth < 640) return;
+
+                const rect = wrapper.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = ((y - centerY) / centerY) * -8;
+                const rotateY = ((x - centerX) / centerX) * 8;
+
+                wrapper.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+                // Atualiza posição do reflexo de luz
+                const percentX = (x / rect.width) * 100;
+                const percentY = (y / rect.height) * 100;
+                glare.style.background = `radial-gradient(circle at ${percentX}% ${percentY}%, rgba(255, 255, 255, 0.18), transparent 65%)`;
+            });
+
+            wrapper.addEventListener("mouseleave", () => {
+                wrapper.style.transform = "rotateX(0deg) rotateY(0deg)";
+            });
+        }
+
+        // Alterna entre modo escuro e modo claro
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            const themeIcon = document.getElementById("theme-icon");
+            themeIcon.setAttribute("data-lucide", isLightMode ? "moon" : "sun");
+            applyThemeStyles();
+            lucide.createIcons();
+        }
+
+        // Simulador de Soluções (Residencial, Comercial e Infraestrutura de Wi-Fi Pro)
+        function setScenario(mode) {
+            currentScenario = mode;
+            const statusText = document.getElementById("scenario-status");
+
+            // Atualiza estado visual dos botões
+            document.querySelectorAll(".scenario-btn").forEach(btn => {
+                btn.classList.remove("bg-logsync-green", "text-white", "shadow");
+                btn.classList.add("text-slate-300");
+            });
+            const activeBtn = document.getElementById(`btn-${mode}`);
+            activeBtn.classList.add("bg-logsync-green", "text-white", "shadow");
+            activeBtn.classList.remove("text-slate-300");
+
+            if (mode === "residential") {
+                statusText.textContent = "🏠 Automação Residencial: Iluminação, fechaduras digitais, voz e climatização";
+            } else if (mode === "commercial") {
+                statusText.textContent = "🏢 Automação Comercial: Controle de acesso, cenas para lojas/escritórios e eficiência";
+            } else if (mode === "network") {
+                statusText.textContent = "📶 Infraestrutura & Wi-Fi Pro: Rede UniFi/Mesh estável, sem zonas cegas e alta velocidade";
+            }
+
+            applyThemeStyles();
+        }
+
+        // Aplica estilos de fundo, iluminação do cenário e modo claro/escuro
+        function applyThemeStyles() {
+            const body = document.getElementById("app-body");
+            const cardFront = document.getElementById("card-front");
+            const cardBack = document.getElementById("card-back");
+            const statusText = document.getElementById("scenario-status");
+            const engineerName = document.getElementById("engineer-name");
+            const engineerRole = document.getElementById("engineer-role");
+            const logoBrandTitle = document.getElementById("logo-brand-title");
+            const logoBrandSub = document.getElementById("logo-brand-sub");
+            const backBrandTitle = document.getElementById("back-brand-title");
+            const qrTitle = document.getElementById("qr-title");
+            const qrSubtitle = document.getElementById("qr-subtitle");
+            const logoStrokes = document.querySelectorAll(".logo-house-stroke");
+            const logoNodeRings = document.querySelectorAll(".logo-node-ring");
+            const specTags = document.querySelectorAll(".spec-tag");
+            const subTags = document.querySelectorAll(".sub-tag");
+            const phoneBadges = document.querySelectorAll(".phone-badge");
+            const locationBadges = document.querySelectorAll(".location-badge");
+            const serviceBoxes = document.querySelectorAll(".service-box");
+            const serviceTitles = document.querySelectorAll(".service-title");
+            const serviceDescs = document.querySelectorAll(".service-desc");
+
+            if (!isLightMode) {
+                // Ajusta tonalidade sutil conforme a solução selecionada no modo escuro
+                if (currentScenario === "residential") {
+                    body.className = "min-h-screen bg-gradient-to-br from-[#061520] via-[#0B2538] to-[#081c2b] text-white circuit-pattern flex flex-col items-center justify-between p-4 sm:p-6 selection:bg-logsync-green selection:text-white";
+                    cardFront.style.boxShadow = "0 25px 60px -15px rgba(61, 139, 92, 0.25)";
+                    cardBack.style.boxShadow = "0 25px 60px -15px rgba(61, 139, 92, 0.25)";
+                } else if (currentScenario === "commercial") {
+                    body.className = "min-h-screen bg-gradient-to-br from-[#041019] via-[#092136] to-[#061928] text-white circuit-pattern flex flex-col items-center justify-between p-4 sm:p-6 selection:bg-logsync-green selection:text-white";
+                    cardFront.style.boxShadow = "0 25px 60px -15px rgba(14, 165, 233, 0.25)";
+                    cardBack.style.boxShadow = "0 25px 60px -15px rgba(14, 165, 233, 0.25)";
+                } else {
+                    body.className = "min-h-screen bg-gradient-to-br from-[#041618] via-[#0A2934] to-[#051a22] text-white circuit-pattern flex flex-col items-center justify-between p-4 sm:p-6 selection:bg-logsync-green selection:text-white";
+                    cardFront.style.boxShadow = "0 25px 60px -15px rgba(16, 185, 129, 0.35)";
+                    cardBack.style.boxShadow = "0 25px 60px -15px rgba(16, 185, 129, 0.35)";
+                }
+
+                cardFront.style.background = "linear-gradient(to bottom, rgba(6, 24, 38, 0.98), rgba(5, 20, 32, 0.99))";
+                cardBack.style.background = "linear-gradient(to bottom, rgba(5, 20, 32, 0.99), rgba(6, 24, 38, 0.98))";
+                
+                logoStrokes.forEach(s => s.setAttribute("stroke", "#F8FAFC"));
+                logoNodeRings.forEach(r => { r.setAttribute("stroke", "#F8FAFC"); r.setAttribute("fill", "#081C2B"); });
+                logoBrandTitle.className = "font-display font-extrabold text-2xl sm:text-[26px] tracking-[0.06em] text-white transition-colors duration-500";
+                logoBrandSub.className = "text-xs sm:text-[13px] font-medium text-slate-200 tracking-wide mt-0.5 transition-colors duration-500";
+                backBrandTitle.className = "font-display font-extrabold text-sm tracking-wider text-white transition-colors duration-500";
+                
+                engineerName.classList.remove("text-[#0B2538]");
+                engineerName.classList.add("text-white");
+                engineerRole.classList.remove("text-slate-600");
+                engineerRole.classList.add("text-slate-300");
+                qrTitle.classList.remove("text-[#0B2538]");
+                qrTitle.classList.add("text-white");
+                qrSubtitle.classList.remove("text-slate-600");
+                qrSubtitle.classList.add("text-slate-300");
+
+                specTags.forEach(t => {
+                    t.classList.remove("text-[#0B2538]");
+                    t.classList.add("text-slate-100");
+                });
+                subTags.forEach(t => {
+                    t.classList.remove("bg-[#0B2538]/10", "text-[#0B2538]");
+                    t.classList.add("bg-white/10", "text-slate-300");
+                });
+                phoneBadges.forEach(b => {
+                    b.classList.remove("text-[#0B2538]");
+                    b.classList.add("text-white");
+                });
+                locationBadges.forEach(b => {
+                    b.classList.remove("text-[#0B2538]", "bg-[#0B2538]/10");
+                    b.classList.add("text-slate-300", "bg-white/10");
+                });
+                serviceBoxes.forEach(box => {
+                    box.classList.remove("bg-[#0B2538]/5", "border-[#0B2538]/15");
+                    box.classList.add("bg-white/5", "border-white/10");
+                });
+                serviceTitles.forEach(t => {
+                    t.classList.remove("text-[#0B2538]");
+                    t.classList.add("text-white");
+                });
+                serviceDescs.forEach(d => {
+                    d.classList.remove("text-slate-600");
+                    d.classList.add("text-slate-300");
+                });
+
+                statusText.classList.remove("text-[#0B2538]/85");
+                statusText.classList.add("text-slate-300/90");
+            } else {
+                // Modo Claro Elegante
+                body.className = "min-h-screen bg-gradient-to-br from-slate-100 via-emerald-50/60 to-slate-200 text-[#0B2538] circuit-pattern flex flex-col items-center justify-between p-4 sm:p-6 selection:bg-logsync-green selection:text-white";
+                cardFront.style.background = "linear-gradient(to bottom, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.99))";
+                cardBack.style.background = "linear-gradient(to bottom, rgba(248, 250, 252, 0.99), rgba(255, 255, 255, 0.98))";
+                
+                logoStrokes.forEach(s => s.setAttribute("stroke", "#0B2538"));
+                logoNodeRings.forEach(r => { r.setAttribute("stroke", "#0B2538"); r.setAttribute("fill", "#FFFFFF"); });
+                logoBrandTitle.className = "font-display font-extrabold text-2xl sm:text-[26px] tracking-[0.06em] text-[#0B2538] transition-colors duration-500";
+                logoBrandSub.className = "text-xs sm:text-[13px] font-medium text-[#0B2538] tracking-wide mt-0.5 transition-colors duration-500";
+                backBrandTitle.className = "font-display font-extrabold text-sm tracking-wider text-[#0B2538] transition-colors duration-500";
+
+                engineerName.classList.remove("text-white");
+                engineerName.classList.add("text-[#0B2538]");
+                engineerRole.classList.remove("text-slate-300");
+                engineerRole.classList.add("text-slate-600");
+                qrTitle.classList.remove("text-white");
+                qrTitle.classList.add("text-[#0B2538]");
+                qrSubtitle.classList.remove("text-slate-300");
+                qrSubtitle.classList.add("text-slate-600");
+
+                specTags.forEach(t => {
+                    t.classList.remove("text-slate-100");
+                    t.classList.add("text-[#0B2538]");
+                });
+                subTags.forEach(t => {
+                    t.classList.remove("bg-white/10", "text-slate-300");
+                    t.classList.add("bg-[#0B2538]/10", "text-[#0B2538]");
+                });
+                phoneBadges.forEach(b => {
+                    b.classList.remove("text-white");
+                    b.classList.add("text-[#0B2538]");
+                });
+                locationBadges.forEach(b => {
+                    b.classList.remove("text-slate-300", "bg-white/10");
+                    b.classList.add("text-[#0B2538]", "bg-[#0B2538]/10");
+                });
+                serviceBoxes.forEach(box => {
+                    box.classList.remove("bg-white/5", "border-white/10");
+                    box.classList.add("bg-[#0B2538]/5", "border-[#0B2538]/15");
+                });
+                serviceTitles.forEach(t => {
+                    t.classList.remove("text-white");
+                    t.classList.add("text-[#0B2538]");
+                });
+                serviceDescs.forEach(d => {
+                    d.classList.remove("text-slate-300");
+                    d.classList.add("text-slate-600");
+                });
+
+                statusText.classList.remove("text-slate-300/90");
+                statusText.classList.add("text-[#0B2538]/85");
+            }
+        }
+
+        // Gera e baixa um arquivo vCard (.vcf) real para salvar na agenda do celular
+        function downloadVCard() {
+            const vcardLines = [
+                "BEGIN:VCARD",
+                "VERSION:3.0",
+                `N:${CONTACT_DATA.lastName};${CONTACT_DATA.firstName};;;`,
+                `FN:${CONTACT_DATA.fullName}`,
+                `ORG:${CONTACT_DATA.organization}`,
+                `TITLE:${CONTACT_DATA.title}`,
+                `TEL;TYPE=CELL,VOICE,WHATSAPP:${CONTACT_DATA.phoneRaw}`,
+                `ADR;TYPE=WORK:;;${CONTACT_DATA.city};${CONTACT_DATA.state};;;Brasil`,
+                `URL;TYPE=Instagram:${CONTACT_DATA.instagramUrl}`,
+                `URL;TYPE=WhatsApp:${CONTACT_DATA.whatsappUrl}`,
+                `NOTE:${CONTACT_DATA.servicesSummary} | ${CONTACT_DATA.slogan} | WhatsApp: ${CONTACT_DATA.phoneDisplay}`,
+                "END:VCARD"
+            ];
+
+            const vcardBlob = new Blob([vcardLines.join("\r\n")], { type: "text/vcard;charset=utf-8" });
+            const url = URL.createObjectURL(vcardBlob);
+            
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", "Adriel_Senna_LOGSYNC.vcf");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast("Contato (.vcf) atualizado baixado!");
+        }
+
+        // Compartilha o cartão via Web Share API ou copia para a área de transferência
+        async function shareCard() {
+            const shareText = `Conheça a ${CONTACT_DATA.organization}!\nEng. ${CONTACT_DATA.fullName} - ${CONTACT_DATA.title}.\nServiços: ${CONTACT_DATA.servicesSummary}.\nWhatsApp: ${CONTACT_DATA.phoneDisplay} (${CONTACT_DATA.whatsappUrl})\nInstagram: ${CONTACT_DATA.instagramUrl}`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: `${CONTACT_DATA.fullName} | LOGSYNC`,
+                        text: shareText,
+                        url: CONTACT_DATA.whatsappUrl
+                    });
+                    showToast("Cartão compartilhado!");
+                } catch (err) {
+                    if (err.name !== "AbortError") {
+                        copyFallback(shareText, "Dados e links copiados para compartilhar!");
+                    }
+                }
+            } else {
+                copyFallback(shareText, "Dados e links copiados para compartilhar!");
+            }
+        }
+
+        // Fallback seguro para copiar texto usando document.execCommand
+        function copyFallback(text, successMsg = "Copiado para a área de transferência!") {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMsg);
+            } catch (err) {
+                showToast("Não foi possível copiar automaticamente.");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Exibe aviso visual elegante na tela
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById("toast-notification");
+            const toastMsg = document.getElementById("toast-message");
+            toastMsg.textContent = message;
+
+            toast.classList.remove("translate-y-10", "opacity-0");
+            toast.classList.add("translate-y-0", "opacity-100");
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove("translate-y-0", "opacity-100");
+                toast.classList.add("translate-y-10", "opacity-0");
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
